@@ -143,7 +143,8 @@ export default function App() {
     }
 
     changeMode(id); // before switching, so onChange sees the tool as ours
-    if (PIECES.includes(id)) api.setActiveTool({ type: "custom", customType: id, locked: lockIt });
+    // Pieces always stay on (Excalidraw's own "lock"), so you can drop several.
+    if (PIECES.includes(id)) api.setActiveTool({ type: "custom", customType: id, locked: true });
     else api.setActiveTool({ type: EXCALIDRAW_TOOL[id], locked: lockIt });
   }, []);
 
@@ -153,7 +154,7 @@ export default function App() {
     setLocked(next);
     const api = apiRef.current;
     const t = api?.getAppState().activeTool;
-    if (t) api.setActiveTool(t.type === "custom" ? { type: "custom", customType: t.customType, locked: next } : { type: t.type, locked: next });
+    if (t && t.type !== "custom") api.setActiveTool({ type: t.type, locked: next });
   }, []);
 
   // Tap to place a frisbee piece.
@@ -167,12 +168,7 @@ export default function App() {
       elements: [...api.getSceneElementsIncludingDeleted(), ...added],
       captureUpdate: "IMMEDIATELY",
     });
-    if (!lockedRef.current) {
-      setTimeout(() => {
-        changeMode("select");
-        api.setActiveTool({ type: "selection" });
-      }, 0);
-    }
+    // Pieces stay selected so you can drop several; pick Select (the arrow) to stop.
   }, []);
 
   // App updates: reload straight away if nothing has been drawn since opening,
@@ -217,7 +213,7 @@ export default function App() {
         setTimeout(() => apiRef.current?.updateScene({ appState: restore }), 0);
       }
     }
-    if (t.locked !== lockedRef.current) {
+    if (t.type !== "custom" && t.locked !== lockedRef.current) {
       lockedRef.current = t.locked;
       setLocked(t.locked);
     }
