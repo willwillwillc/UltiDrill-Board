@@ -1,0 +1,141 @@
+/* Hide Excalidraw's own toolbar; ours replaces it. Its style panel stays. */
+.excalidraw .App-toolbar-container .App-toolbar,
+.excalidraw .App-toolbar--mobile {
+  display: none !important;
+}
+
+.ud-toolbar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.08);
+  font-family: system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ud-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+.ud-divider {
+  width: 1px;
+  height: 26px;
+  background: #e2e2ea;
+  margin: 0 4px;
+}
+.ud-btn-wrap {
+  position: relative;
+}
+.ud-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1b1b1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ud-btn:hover {
+  background: #f1f0ff;
+}
+.ud-btn.is-active {
+  background: #e0dfff;
+}
+.ud-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+}
+.ud-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.ud-icon-sm {
+  width: 18px;
+  height: 18px;
+}
+.ud-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 4px 4px 0;
+  box-sizing: border-box;
+}
+.ud-corner svg {
+  width: 8px;
+  height: 8px;
+}
+.ud-tip {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #1b1b1f;
+  color: #fff;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 6;
+}
+.ud-pop {
+  position: absolute;
+  top: 54px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  z-index: 6;
+  min-width: 150px;
+}
+.ud-pop-shape {
+  left: 8px;
+}
+.ud-pop-more {
+  right: 0;
+}
+.ud-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font: 500 15px system-ui, sans-serif;
+  color: #1b1b1f;
+  text-align: left;
+  cursor: pointer;
+}
+.ud-pop-item:hover {
+  background: #f1f0ff;
+}
+.ud-pop-item.is-active {
+  background: #e0dfff;
+}

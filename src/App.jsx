@@ -2,9 +2,45 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
 import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
+import "./app.css";
+import Toolbar from "./Toolbar.jsx";
+import { makePiece } from "./pieces.js";
 
 const STORAGE_KEY = "ultidrill-scene";
 const PREFS_KEY = "ultidrill-prefs";
+
+const PIECES = ["cone", "red", "green", "mark", "disc", "row"];
+const ZONE_COLOR = "#4a90e2";
+// Excalidraw tool behind each of our buttons.
+const EXCALIDRAW_TOOL = {
+  hand: "hand",
+  select: "selection",
+  throw: "arrow",
+  cut: "arrow",
+  zone: "line",
+  pen: "freedraw",
+  eraser: "eraser",
+  text: "text",
+  rectangle: "rectangle",
+  ellipse: "ellipse",
+  line: "line",
+  diamond: "diamond",
+  arrow: "arrow",
+  image: "image",
+  laser: "laser",
+  frame: "frame",
+};
+// Style keys our special tools change; restored when you pick an ordinary tool.
+const STYLE_KEYS = [
+  "currentItemStrokeStyle",
+  "currentItemArrowType",
+  "currentItemStartArrowhead",
+  "currentItemEndArrowhead",
+  "currentItemStrokeColor",
+  "currentItemBackgroundColor",
+  "currentItemFillStyle",
+  "currentItemOpacity",
+];
 
 // Background presets. The first one is the default for new drawings.
 const BACKGROUNDS = [
@@ -51,6 +87,93 @@ export default function App() {
   const startVersion = useRef(null);
   const edited = useRef(false);
   const [updateReady, setUpdateReady] = useState(null);
+  const [mode, setMode] = useState("select");
+  const [locked, setLocked] = useState(false);
+  const [shape, setShape] = useState("rectangle");
+  const modeRef = useRef("select");
+  const lockedRef = useRef(false);
+  const savedStyle = useRef(null);
+  const zoneWatch = useRef(null); // { baseline: Set<id>, done: Set<id> } while drawing zones
+
+  const changeMode = (m) => {
+    modeRef.current = m;
+    setMode(m);
+  };
+
+  // Pick a tool from our toolbar.
+  const pickTool = useCallback((id) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const appState = api.getAppState();
+    const lockIt = lockedRef.current;
+    const special = id === "throw" || id === "cut" || id === "zone";
+
+    if (special) {
+      if (!savedStyle.current) savedStyle.current = Object.fromEntries(STYLE_KEYS.map((k) => [k, appState[k]]));
+    } else if (savedStyle.current) {
+      api.updateScene({ appState: savedStyle.current });
+      savedStyle.current = null;
+    }
+
+    if (id === "throw" || id === "cut") {
+      api.updateScene({
+        appState: {
+          ...savedStyle.current,
+          currentItemStrokeStyle: id === "throw" ? "dashed" : "solid",
+          currentItemArrowType: "round",
+          currentItemStartArrowhead: null,
+          currentItemEndArrowhead: "arrow",
+        },
+      });
+    }
+    if (id === "zone") {
+      api.updateScene({
+        appState: {
+          ...savedStyle.current,
+          currentItemStrokeColor: ZONE_COLOR,
+          currentItemBackgroundColor: ZONE_COLOR,
+          currentItemFillStyle: "solid",
+          currentItemStrokeStyle: "solid",
+          currentItemOpacity: 35,
+        },
+      });
+      zoneWatch.current = { baseline: new Set(api.getSceneElementsIncludingDeleted().map((e) => e.id)), done: new Set() };
+    } else {
+      zoneWatch.current = null;
+    }
+
+    changeMode(id); // before switching, so onChange sees the tool as ours
+    if (PIECES.includes(id)) api.setActiveTool({ type: "custom", customType: id, locked: lockIt });
+    else api.setActiveTool({ type: EXCALIDRAW_TOOL[id], locked: lockIt });
+  }, []);
+
+  const toggleLock = useCallback(() => {
+    const next = !lockedRef.current;
+    lockedRef.current = next;
+    setLocked(next);
+    const api = apiRef.current;
+    const t = api?.getAppState().activeTool;
+    if (t) api.setActiveTool(t.type === "custom" ? { type: "custom", customType: t.customType, locked: next } : { type: t.type, locked: next });
+  }, []);
+
+  // Tap to place a frisbee piece.
+  const onPointerDown = useCallback((activeTool, pointerDownState) => {
+    if (activeTool.type !== "custom" || !PIECES.includes(activeTool.customType)) return;
+    const api = apiRef.current;
+    const { x, y } = pointerDownState.origin;
+    const roughness = api.getAppState().currentItemRoughness;
+    const added = makePiece(activeTool.customType, x, y, roughness);
+    api.updateScene({
+      elements: [...api.getSceneElementsIncludingDeleted(), ...added],
+      captureUpdate: "IMMEDIATELY",
+    });
+    if (!lockedRef.current) {
+      setTimeout(() => {
+        changeMode("select");
+        api.setActiveTool({ type: "selection" });
+      }, 0);
+    }
+  }, []);
 
   // App updates: reload straight away if nothing has been drawn since opening,
   // otherwise show a small "Update ready" button so a drawing isn't interrupted.
@@ -79,6 +202,65 @@ export default function App() {
 
   const onChange = useCallback((elements, appState) => {
     const live = elements.filter((e) => !e.isDeleted);
+
+    // Keep our toolbar in step when Excalidraw changes tool itself (e.g. back to Select after drawing).
+    const t = appState.activeTool;
+    const m = modeRef.current;
+    const ours = t.type === "custom" ? t.customType : t.type;
+    const expected = PIECES.includes(m) ? m : EXCALIDRAW_TOOL[m];
+    if (ours !== expected) {
+      const back = { selection: "select", freedraw: "pen" }[t.type] ?? t.type;
+      changeMode(back);
+      if (savedStyle.current && !zoneWatch.current) {
+        const restore = savedStyle.current;
+        savedStyle.current = null;
+        setTimeout(() => apiRef.current?.updateScene({ appState: restore }), 0);
+      }
+    }
+    if (t.locked !== lockedRef.current) {
+      lockedRef.current = t.locked;
+      setLocked(t.locked);
+    }
+
+    // Space zone: once a shape is finished, close it, drop the outline and mark it as a zone.
+    const zw = zoneWatch.current;
+    if (zw && !appState.multiElement && !appState.newElement) {
+      const finished = live.filter((e) => e.type === "line" && !zw.baseline.has(e.id) && !zw.done.has(e.id));
+      if (finished.length) {
+        const api = apiRef.current;
+        const ids = new Set(finished.map((e) => e.id));
+        finished.forEach((e) => zw.done.add(e.id));
+        const updated = api.getSceneElementsIncludingDeleted().map((e) => {
+          if (!ids.has(e.id)) return e;
+          const pts = e.points;
+          const first = pts[0];
+          const last = pts[pts.length - 1];
+          const closed = pts.length > 2 && Math.hypot(last[0] - first[0], last[1] - first[1]) < 1;
+          const points = pts.length > 2 && !closed ? [...pts, [first[0], first[1]]] : pts;
+          return {
+            ...e,
+            points,
+            strokeColor: "transparent",
+            roundness: null, // sharp corners, as tapped
+            backgroundColor: e.backgroundColor === "transparent" ? ZONE_COLOR : e.backgroundColor,
+            fillStyle: "solid",
+            customData: { ...e.customData, ultidrill: "zone" },
+            version: e.version + 1,
+            versionNonce: Math.floor(Math.random() * 2 ** 31),
+          };
+        });
+        setTimeout(() => {
+          api.updateScene({ elements: updated, captureUpdate: "IMMEDIATELY" });
+          if (modeRef.current !== "zone") {
+            zoneWatch.current = null;
+            if (savedStyle.current) {
+              api.updateScene({ appState: savedStyle.current });
+              savedStyle.current = null;
+            }
+          }
+        }, 0);
+      }
+    }
     const version = elements.reduce((sum, e) => sum + e.version, 0);
     if (startVersion.current === null) startVersion.current = version;
     else if (version !== startVersion.current) edited.current = true;
@@ -93,12 +275,12 @@ export default function App() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       try {
-        const { viewBackgroundColor, currentItemRoughness, currentItemStrokeColor, zoom, scrollX, scrollY, penMode } = appState;
+        const { viewBackgroundColor, currentItemRoughness, zoom, scrollX, scrollY, penMode } = appState;
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
             elements: live,
-            appState: { viewBackgroundColor, currentItemRoughness, currentItemStrokeColor, zoom, scrollX, scrollY, penMode },
+            appState: { viewBackgroundColor, currentItemRoughness, zoom, scrollX, scrollY, penMode },
           }),
         );
       } catch {
@@ -113,6 +295,7 @@ export default function App() {
         excalidrawAPI={(api) => (apiRef.current = api)}
         initialData={initialData}
         onChange={onChange}
+        onPointerDown={onPointerDown}
         name="UltiDrill drill"
       >
         <MainMenu>
@@ -151,6 +334,18 @@ export default function App() {
           <MainMenu.DefaultItems.Help />
         </MainMenu>
       </Excalidraw>
+      <Toolbar
+        mode={mode}
+        locked={locked}
+        shape={shape}
+        onPick={pickTool}
+        onToggleLock={toggleLock}
+        onPickShape={(sh) => {
+          setShape(sh);
+          pickTool(sh);
+        }}
+        onPickMore={pickTool}
+      />
       {updateReady && (
         <button
           onClick={updateReady}

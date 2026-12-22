@@ -49,8 +49,8 @@ Target device: Android tablet with a pen (TCL NXTPAPER 14). Installed as a web a
 ## Build order
 1. Plain Excalidraw base, installable on the tablet, works offline ✅
 2. Background presets ✅
-3. Frisbee pieces (cone, players, disc, mark, line of players)
-4. Throwing/cutting lines and space zone
-5. Toolbar layout, tool groups, more menu, long-press labels
+3. Frisbee pieces (cone, players, mark, disc, line of players) ✅
+4. Throwing/cutting lines and space zone ✅
+5. Toolbar layout, tool groups, more menu, long-press labels ✅ (first version, needs testing on the tablet)
 6. Settings (player colours, sloppiness defaults)
 7. Save/open and export
