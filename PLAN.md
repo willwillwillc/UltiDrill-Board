@@ -9,13 +9,14 @@ Target device: Android tablet with a pen (TCL NXTPAPER 14). Installed as a web a
 - **Cone** — simple orange cone/triangle
 - **Red player** — red filled circle
 - **Green player** — green filled circle
-- **Disc** — white/grey oblong disc
-- **Mark** — `-V-` shape, rotatable by hand
+- **Disc** — side-on frisbee profile (Ultrastar-like: low dome, rounded rim)
+- **Mark** — closed upside-down triangle with side lines near the top (`-▽-`), rotatable by hand
 - **Throwing line** — dashed, with arrow, bendable like Excalidraw's arrow
 - **Cutting line** — solid, with arrow, bendable
 - **Line of players** — 4 players in a row, moves as one block (shows a queue/stack)
-- **Space zone** — freehand shape, see-through fill, no outline, colour of your choice
+- **Space zone** — tap the corners and it builds the shape; see-through fill, no outline, colour of your choice
 - **Pen** — freehand drawing
+- **Eraser** — on the main bar
 - **Text**
 - **Tool groups** — Photoshop-style button holding square/circle, and a plain line
 - **More menu** — all of Excalidraw's other tools, hidden but available
