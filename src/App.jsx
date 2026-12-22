@@ -332,6 +332,10 @@ export default function App() {
           <MainMenu.Separator />
           <MainMenu.DefaultItems.ToggleTheme />
           <MainMenu.DefaultItems.Help />
+          <MainMenu.Separator />
+          <MainMenu.ItemCustom>
+            <span style={{ fontSize: 12, color: "#888", padding: "4px 8px" }}>Version: {__APP_BUILT__}</span>
+          </MainMenu.ItemCustom>
         </MainMenu>
       </Excalidraw>
       <Toolbar

@@ -2,9 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+const BUILT = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+
 export default defineConfig({
   base: "./",
-  define: { "process.env.IS_PREACT": JSON.stringify("false") },
+  define: { "process.env.IS_PREACT": JSON.stringify("false"), __APP_BUILT__: JSON.stringify(BUILT) },
   plugins: [
     react(),
     VitePWA({
