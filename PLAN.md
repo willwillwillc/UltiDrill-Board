@@ -9,8 +9,8 @@ Target device: Android tablet with a pen (TCL NXTPAPER 14). Installed as a web a
 - **Cone** — simple orange cone/triangle
 - **Red player** — red filled circle
 - **Green player** — green filled circle
-- **Disc** — side-on frisbee profile (Ultrastar-like: low dome, rounded rim)
 - **Mark** — closed upside-down triangle with side lines near the top (`-▽-`), rotatable by hand
+- **Disc** — side-on frisbee profile (Ultrastar-like: low dome, rounded rim)
 - **Throwing line** — dashed, with arrow, bendable like Excalidraw's arrow
 - **Cutting line** — solid, with arrow, bendable
 - **Line of players** — 4 players in a row, moves as one block (shows a queue/stack)
