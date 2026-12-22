@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { registerSW } from "virtual:pwa-register";
 import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 
@@ -47,6 +48,27 @@ export default function App() {
   const initialData = useMemo(() => loadScene(prefs), []); // eslint-disable-line react-hooks/exhaustive-deps
   const apiRef = useRef(null);
   const timer = useRef(null);
+  const startVersion = useRef(null);
+  const edited = useRef(false);
+  const [updateReady, setUpdateReady] = useState(null);
+
+  // App updates: reload straight away if nothing has been drawn since opening,
+  // otherwise show a small "Update ready" button so a drawing isn't interrupted.
+  useEffect(() => {
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        if (!edited.current) updateSW(true);
+        else setUpdateReady(() => () => updateSW(true));
+      },
+      onRegisteredSW(_url, reg) {
+        if (!reg) return;
+        const check = () => document.visibilityState === "visible" && navigator.onLine && reg.update();
+        document.addEventListener("visibilitychange", check);
+        setInterval(check, 30 * 60 * 1000);
+      },
+    });
+  }, []);
 
   const setBackground = useCallback((color) => {
     const next = { ...loadPrefs(), background: color };
@@ -57,6 +79,9 @@ export default function App() {
 
   const onChange = useCallback((elements, appState) => {
     const live = elements.filter((e) => !e.isDeleted);
+    const version = elements.reduce((sum, e) => sum + e.version, 0);
+    if (startVersion.current === null) startVersion.current = version;
+    else if (version !== startVersion.current) edited.current = true;
 
     // "Reset the canvas" returns the background to white; put the preferred one back.
     const preferred = loadPrefs().background;
@@ -126,6 +151,27 @@ export default function App() {
           <MainMenu.DefaultItems.Help />
         </MainMenu>
       </Excalidraw>
+      {updateReady && (
+        <button
+          onClick={updateReady}
+          style={{
+            position: "fixed",
+            bottom: 16,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 10,
+            padding: "10px 18px",
+            borderRadius: 8,
+            border: "none",
+            background: "#4a47b1",
+            color: "#fff",
+            fontSize: 15,
+            boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+          }}
+        >
+          Update ready – tap to reload
+        </button>
+      )}
     </div>
   );
 }
