@@ -6,6 +6,7 @@ Target device: Android tablet with a pen (TCL NXTPAPER 14). Installed as a web a
 ## Version 1
 
 ### Top toolbar
+- **Lock** — on by default: every tool stays selected until you pick Select; turn it off to return to Select after each use
 - **Cone** — simple orange cone/triangle
 - **Red player** — red filled circle
 - **Green player** — green filled circle

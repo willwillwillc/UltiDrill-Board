@@ -88,10 +88,10 @@ export default function App() {
   const edited = useRef(false);
   const [updateReady, setUpdateReady] = useState(null);
   const [mode, setMode] = useState("select");
-  const [locked, setLocked] = useState(false);
+  const [locked, setLocked] = useState(true); // tools stay on by default
   const [shape, setShape] = useState("rectangle");
   const modeRef = useRef("select");
-  const lockedRef = useRef(false);
+  const lockedRef = useRef(true);
   const savedStyle = useRef(null);
   const zoneWatch = useRef(null); // { baseline: Set<id>, done: Set<id> } while drawing zones
 
@@ -143,8 +143,7 @@ export default function App() {
     }
 
     changeMode(id); // before switching, so onChange sees the tool as ours
-    // Pieces always stay on (Excalidraw's own "lock"), so you can drop several.
-    if (PIECES.includes(id)) api.setActiveTool({ type: "custom", customType: id, locked: true });
+    if (PIECES.includes(id)) api.setActiveTool({ type: "custom", customType: id, locked: lockIt });
     else api.setActiveTool({ type: EXCALIDRAW_TOOL[id], locked: lockIt });
   }, []);
 
@@ -154,7 +153,7 @@ export default function App() {
     setLocked(next);
     const api = apiRef.current;
     const t = api?.getAppState().activeTool;
-    if (t && t.type !== "custom") api.setActiveTool({ type: t.type, locked: next });
+    if (t) api.setActiveTool(t.type === "custom" ? { type: "custom", customType: t.customType, locked: next } : { type: t.type, locked: next });
   }, []);
 
   // Tap to place a frisbee piece.
@@ -168,7 +167,7 @@ export default function App() {
       elements: [...api.getSceneElementsIncludingDeleted(), ...added],
       captureUpdate: "IMMEDIATELY",
     });
-    // Pieces stay selected so you can drop several; pick Select (the arrow) to stop.
+    // With the lock on (default) the tool stays selected; Excalidraw returns to Select when it is off.
   }, []);
 
   // App updates: reload straight away if nothing has been drawn since opening,
@@ -212,10 +211,6 @@ export default function App() {
         savedStyle.current = null;
         setTimeout(() => apiRef.current?.updateScene({ appState: restore }), 0);
       }
-    }
-    if (t.type !== "custom" && t.locked !== lockedRef.current) {
-      lockedRef.current = t.locked;
-      setLocked(t.locked);
     }
 
     // Space zone: once a shape is finished, close it, drop the outline and mark it as a zone.
