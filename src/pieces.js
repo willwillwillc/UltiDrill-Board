@@ -33,10 +33,14 @@ function closedShape(x, y, pts, style) {
   const minY = Math.min(...pts.map((p) => p[1]));
   const rel = pts.map(([px, py]) => [px - pts[0][0], py - pts[0][1]]);
   rel.push([0, 0]);
+  const maxX = Math.max(...pts.map((p) => p[0]));
+  const maxY = Math.max(...pts.map((p) => p[1]));
   return {
     type: "line",
     x: x + (pts[0][0] - minX),
     y: y + (pts[0][1] - minY),
+    width: maxX - minX,
+    height: maxY - minY,
     points: rel,
     ...style,
   };
@@ -106,8 +110,8 @@ function build(kind, x, y, roughness) {
       const style = { strokeColor: "#1b1b1f", strokeWidth: 2, roughness, backgroundColor: "transparent" };
       return [
         closedShape(x - 13, y - 7, [[0, 0], [26, 0], [13, 15]], style),
-        { type: "line", x: x - 31, y: y - 4, points: [[0, 0], [20.6, 0]], ...style },
-        { type: "line", x: x + 10.4, y: y - 4, points: [[0, 0], [20.6, 0]], ...style },
+        { type: "line", x: x - 31, y: y - 4, points: [[0, 0], [20.6, 0]], width: 20.6, height: 0, ...style },
+        { type: "line", x: x + 10.4, y: y - 4, points: [[0, 0], [20.6, 0]], width: 20.6, height: 0, ...style },
       ];
     }
     case "row":
