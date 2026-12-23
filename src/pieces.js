@@ -75,7 +75,7 @@ function discPoints() {
       out.push(pt);
     }
   }
-  const s = 34 / 19; // 34 units wide
+  const s = 30 / 19; // 30 units wide
   return out.map(([px, py]) => [px * s, py * s]);
 }
 
@@ -97,7 +97,7 @@ function build(kind, x, y, roughness) {
     case "disc": {
       const pts = discPoints();
       return [
-        closedShape(x - 17, y - 4, pts, {
+        closedShape(x - 15, y - 4, pts, {
           backgroundColor: "#f1f3f5",
           strokeColor: "#868e96",
           fillStyle: "solid",
