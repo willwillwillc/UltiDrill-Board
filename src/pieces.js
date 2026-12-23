@@ -105,9 +105,9 @@ function build(kind, x, y, roughness) {
     case "mark": {
       const style = { strokeColor: "#1b1b1f", strokeWidth: 2, roughness, backgroundColor: "transparent" };
       return [
-        closedShape(x - 13, y - 11, [[0, 0], [26, 0], [13, 24]], style),
-        { type: "line", x: x - 31, y: y - 7, points: [[0, 0], [19.5, 0]], ...style },
-        { type: "line", x: x + 11.5, y: y - 7, points: [[0, 0], [19.5, 0]], ...style },
+        closedShape(x - 13, y - 7, [[0, 0], [26, 0], [13, 15]], style),
+        { type: "line", x: x - 31, y: y - 4, points: [[0, 0], [20.6, 0]], ...style },
+        { type: "line", x: x + 10.4, y: y - 4, points: [[0, 0], [20.6, 0]], ...style },
       ];
     }
     case "row":

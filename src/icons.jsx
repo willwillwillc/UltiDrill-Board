@@ -35,8 +35,8 @@ export const icons = {
   ),
   mark: (
     <svg viewBox="0 0 24 24" {...S} strokeWidth="2">
-      <path d="M7 7H17L12 19Z" />
-      <path d="M2 9.5H8M16 9.5H22" />
+      <path d="M7 7H17L12 14.5Z" />
+      <path d="M2 8.6H8.1M15.9 8.6H22" />
     </svg>
   ),
   disc: (

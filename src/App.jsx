@@ -40,6 +40,7 @@ const STYLE_KEYS = [
   "currentItemBackgroundColor",
   "currentItemFillStyle",
   "currentItemOpacity",
+  "currentItemRoundness",
 ];
 
 // Background presets. The first one is the default for new drawings.
@@ -135,6 +136,7 @@ export default function App() {
           currentItemFillStyle: "solid",
           currentItemStrokeStyle: "solid",
           currentItemOpacity: 35,
+          currentItemRoundness: "sharp", // straight edges while you tap the corners
         },
       });
       zoneWatch.current = { baseline: new Set(api.getSceneElementsIncludingDeleted().map((e) => e.id)), done: new Set() };
